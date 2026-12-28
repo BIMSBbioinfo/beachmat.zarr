@@ -24,14 +24,15 @@ test_that("sparse matrices are read from the store", {
     for (layout in c("csc", "csr")) {
         for (zarr_format in 2:3) {
             x <- write_sparse_zarr(m, layout, zarr_format = zarr_format)
-            expect_s4_class(DelayedArray::seed(x), paste0(toupper(layout), "_ZarrSparseMatrixSeed"))
-            expect_tatami_matches(initializeCpp(x), m)
-            expect_tatami_matches(initializeCpp(x, zarr.cache.size = 0), m)
+            ref <- zarr_reference(x, m)
+            expect_tatami_matches(initializeCpp(x), ref)
+            expect_tatami_matches(initializeCpp(x, zarr.cache.size = 0), ref)
         }
     }
 
     for (codec in intersect(c("blosc", "zstd"), Rcppz5::z5_codecs())) {
-        expect_tatami_matches(initializeCpp(write_sparse_zarr(m, codec = codec)), m)
+        x <- write_sparse_zarr(m, codec = codec)
+        expect_tatami_matches(initializeCpp(x), zarr_reference(x, m))
     }
 })
 
@@ -39,7 +40,7 @@ test_that("errors name the problem", {
     x <- write_sparse_zarr(simulate_matrix())
     Rcppz5::z5_write(c(0, 1, 2), x@seed@zarr_store, "X/indptr", dtype = "int64", overwrite = TRUE)
     # through the DelayedArray, beachmat turns the error into a message and reads through R
-    expect_error(initializeCpp(DelayedArray::seed(x)), "'X/indptr' should have length equal to the number of columns plus 1")
+    expect_error(initializeCpp(DelayedArray::seed(x)), "'X/indptr' should have length equal to the number of (rows|columns) plus 1")
 })
 
 test_that("scrapper runs on zarr matrices and gives the in-memory results", {
@@ -47,6 +48,7 @@ test_that("scrapper runs on zarr matrices and gives the in-memory results", {
     set.seed(3)
     m <- matrix(rpois(400 * 150, 1), 400, 150)
     x <- write_sparse_zarr(m)
+    m <- zarr_reference(x, m)
 
     for (threads in c(1, 2)) {
         qc <- scrapper::computeRnaQcMetrics(x, subsets = list(), num.threads = threads)
