@@ -1,0 +1,34 @@
+Package: beachmat.zarr
+Title: beachmat Bindings for Zarr-Backed Matrices
+Version: 0.1.0
+Authors@R: c(
+    person("Artür", "Manukyan", , "artuer.manukyan@mdc-berlin.de", role = c("aut", "cre")),
+    person("Aaron", "Lun", role = "cph",
+           comment = "author of the tatami_hdf5 code that tatami_zarr is ported from")
+    )
+Description: Extends beachmat to initialize tatami matrices from ZarrArray
+    matrices, so that C++ code, such as that of scrapper, reads the zarr store
+    directly with Rcppz5 instead of in blocks through DelayedArray.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Imports:
+    beachmat,
+    DelayedArray,
+    methods,
+    Rcpp,
+    Rcppz5,
+    ZarrArray
+LinkingTo:
+    assorthead,
+    beachmat,
+    Rcpp,
+    Rcppz5
+SystemRequirements: C++17
+Suggests:
+    Matrix,
+    scrapper,
+    testthat (>= 3.0.0)
+Additional_repositories: https://bimsbbioinfo.r-universe.dev
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.2
+Config/testthat/edition: 3
